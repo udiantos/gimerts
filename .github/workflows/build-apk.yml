@@ -1,0 +1,260 @@
+# =============================================================================
+# Castle Takeover - build APK otomatis
+#
+# Cara pakai (setelah setup awal):
+#   1. Unggah zip game (misal gamerts_v22.zip) ke folder  incoming/  di repo ini.
+#   2. Workflow ini otomatis: mengekstrak zip -> menaruhnya di www/ -> membuat APK
+#      -> menerbitkan rilis baru (v1.N) berisi CastleTakeover.apk.
+#   3. Obtainium mendeteksi rilis baru dan menawarkan update.
+#
+# File ini berdiri sendiri: package.json, pengaturan Android, dan kunci tanda tangan
+# dibuat otomatis oleh workflow (kunci dibuat sekali, lalu disimpan di signing/).
+# =============================================================================
+name: Build APK Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'incoming/*.zip'
+      - 'www/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
+env:
+  APP_ID: com.castletakeover.game
+  APP_NAME: Castle Takeover
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ---------------------------------------------------------------- 1. ZIP
+      - name: Ekstrak zip terbaru dari incoming/ ke www/
+        id: incoming
+        run: |
+          mkdir -p incoming
+          python3 - <<'PY'
+          import glob, os, shutil, subprocess, sys, tempfile, zipfile
+
+          zips = glob.glob('incoming/*.zip')
+          if not zips:
+              print('Tidak ada zip di incoming/, memakai isi www/ yang sudah ada.')
+              sys.exit(0)
+
+          def commit_time(path):
+              out = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', path],
+                                   capture_output=True, text=True).stdout.strip()
+              return int(out or 0)
+
+          # zip yang paling baru diunggah dipakai; zip lain (jika ada) diabaikan lalu dihapus
+          zips.sort(key=lambda p: (commit_time(p), p))
+          newest = zips[-1]
+          print('Memakai zip:', newest)
+
+          tmp = tempfile.mkdtemp()
+          base = os.path.realpath(tmp)
+          with zipfile.ZipFile(newest) as z:
+              for name in z.namelist():
+                  target = os.path.realpath(os.path.join(tmp, name))
+                  if not (target == base or target.startswith(base + os.sep)):
+                      sys.exit('ZIP tidak aman, dibatalkan: ' + name)
+              z.extractall(tmp)
+
+          # cari index.html paling dangkal (zip boleh berisi folder pembungkus)
+          found = []
+          for root, dirs, files in os.walk(tmp):
+              dirs[:] = [d for d in dirs if d not in ('__MACOSX', 'node_modules', '.git')]
+              if 'index.html' in files:
+                  found.append(root)
+          if not found:
+              sys.exit('GAGAL: index.html tidak ditemukan di dalam ' + newest)
+          src = min(found, key=lambda r: r.count(os.sep))
+          print('Folder game di dalam zip:', os.path.relpath(src, tmp))
+
+          shutil.rmtree('www', ignore_errors=True)
+          shutil.copytree(src, 'www', ignore=shutil.ignore_patterns('__MACOSX', '.DS_Store', '.git'))
+          for z in zips:
+              os.remove(z)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('source=' + os.path.basename(newest) + '\n')
+          PY
+          test -f www/index.html || { echo "::error::www/index.html tidak ada. Unggah zip game ke folder incoming/ dulu."; exit 1; }
+          [ -e incoming/README.md ] || printf '# incoming\n\nUnggah zip game ke folder ini. Workflow akan mengekstrak dan membuat APK otomatis.\n' > incoming/README.md
+
+      # ----------------------------------------------------- 2. KUNCI TANDA TANGAN
+      # Kunci dibuat sekali & disimpan di signing/ agar semua APK punya tanda tangan sama
+      # (syarat Android/Obtainium agar APK baru bisa menimpa/update APK lama).
+      - name: Siapkan kunci tanda tangan
+        run: |
+          mkdir -p signing
+          if [ ! -f signing/debug.keystore ]; then
+            keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          mkdir -p ~/.android
+          cp signing/debug.keystore ~/.android/debug.keystore
+
+      - name: Simpan hasil ekstrak ke repo
+        env:
+          SOURCE: ${{ steps.incoming.outputs.source }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A www incoming signing
+          if ! git diff --cached --quiet; then
+            git commit -m "Update game ${SOURCE:+dari $SOURCE }(otomatis)"
+            git push origin "HEAD:${GITHUB_REF_NAME:-main}"
+          fi
+
+      # ------------------------------------------------------------ 3. BUILD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Buat proyek Capacitor
+        run: |
+          cat > package.json <<EOF
+          {
+            "name": "castle-takeover",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.2.0",
+              "@capacitor/cli": "^6.2.0",
+              "@capacitor/core": "^6.2.0"
+            }
+          }
+          EOF
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "$APP_ID",
+            "appName": "$APP_NAME",
+            "webDir": "www",
+            "backgroundColor": "#070b12"
+          }
+          EOF
+          npm install
+          npx cap add android
+
+      - name: Terapkan pengaturan Android (landscape, layar penuh, versi)
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          app_id = os.environ['APP_ID']
+          vcode = os.environ['VERSION_CODE']
+          vname = os.environ['VERSION_NAME']
+          res = 'android/app/src/main'
+
+          def patch(path, pattern, repl, label):
+              s = open(path, encoding='utf-8').read()
+              s, n = re.subn(pattern, repl, s, count=1)
+              if n != 1:
+                  sys.exit('GAGAL menerapkan: ' + label)
+              open(path, 'w', encoding='utf-8').write(s)
+
+          # layar dikunci landscape (boleh terbalik kiri/kanan)
+          manifest = res + '/AndroidManifest.xml'
+          if 'android:screenOrientation' not in open(manifest, encoding='utf-8').read():
+              patch(manifest, r'<activity\b',
+                    '<activity\n            android:screenOrientation="sensorLandscape"', 'orientasi landscape')
+
+          # layar penuh + area notch dipakai
+          styles = res + '/res/values/styles.xml'
+          if 'windowFullscreen' not in open(styles, encoding='utf-8').read():
+              patch(styles, r'(<style name="AppTheme\.NoActionBar"[^>]*>)',
+                    r'\1\n        <item name="android:windowFullscreen">true</item>'
+                    r'\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>',
+                    'layar penuh')
+
+          # versi: versionCode harus naik tiap build agar bisa di-update
+          gradle = 'android/app/build.gradle'
+          patch(gradle, r'versionCode\s+\d+', 'versionCode ' + vcode, 'versionCode')
+          patch(gradle, r'versionName\s+"[^"]*"', 'versionName "' + vname + '"', 'versionName')
+
+          # sembunyikan bar sistem (immersive)
+          java_dir = res + '/java/' + app_id.replace('.', '/')
+          os.makedirs(java_dir, exist_ok=True)
+          code = """package __APPID__;
+
+          import android.os.Bundle;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  hideSystemBars();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) hideSystemBars();
+              }
+
+              private void hideSystemBars() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  if (c == null) return;
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          """.replace('__APPID__', app_id)
+          open(java_dir + '/MainActivity.java', 'w', encoding='utf-8').write(code)
+          print('Pengaturan Android selesai. versi', vname, '(code', vcode + ')')
+          PY
+
+      - name: Salin game ke proyek Android
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Siapkan file APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CastleTakeover.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CastleTakeover-apk
+          path: dist/CastleTakeover.apk
+
+      # ---------------------------------------------------------- 4. RILIS
+      - name: Terbitkan rilis (dibaca Obtainium)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Castle Takeover v1.${{ github.run_number }}
+          body: |
+            Unduh **CastleTakeover.apk** di bagian Assets, lalu install di Android.
+            ${{ steps.incoming.outputs.source && format('Dibuat dari: {0}', steps.incoming.outputs.source) || '' }}
+          files: dist/CastleTakeover.apk
+          fail_on_unmatched_files: true
+          make_latest: true
