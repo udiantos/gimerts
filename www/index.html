@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Castle Takeover RTS (Offline)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- PERINGATAN: game ini dimainkan dalam mode landscape -->
+  <div id="rotate-overlay"><div class="rot-ico">📱</div><div>Putar perangkat ke mode <strong>landscape</strong><br>untuk bermain Castle Takeover</div></div>
+
+  <!-- MENU AWAL PERMAINAN -->
+  <div id="start-menu-overlay">
+    <div class="start-menu-card">
+      <!-- TAMPILAN UTAMA MENU -->
+      <div id="menu-main-view">
+        <div class="menu-emblem">🏰</div>
+        <h1 class="menu-title">CASTLE TAKEOVER</h1>
+        <p class="menu-subtitle">Strategi Pasukan Berkelompok</p>
+
+        <div class="menu-difficulty">
+          <div class="diff-label">Tingkat Kesulitan</div>
+          <div class="diff-row">
+            <button class="diff-btn" data-diff="easy" onclick="setDifficulty('easy')"><span class="diff-ico">🌱</span><span>Easy</span></button>
+            <button class="diff-btn" data-diff="medium" onclick="setDifficulty('medium')"><span class="diff-ico">⚔️</span><span>Medium</span></button>
+            <button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')"><span class="diff-ico">🔥</span><span>Hard</span></button>
+          </div>
+          <div class="diff-desc" id="diff-desc"></div>
+        </div>
+
+        <div class="menu-actions">
+          <button class="btn-menu-play" onclick="showModeView(true)">▶ PLAY</button>
+          <button class="btn-menu-stats" onclick="toggleStatsView(true)">📊 Statistik Pasukan &amp; Castle</button>
+        </div>
+
+        <div class="menu-guide">
+          <div>🎫 <strong>Limit Pasukan:</strong> tiap Castle yang sudah jadi = 2 slot &amp; +2 koin/dtk (Prajurit 1, Pemanah 1, Ksatria 2, Ketapel 2) • Ksatria &amp; Ketapel butuh Castle Lv.2</div>
+          <div>🏹 <strong>Menara Castle:</strong> jangkauan &amp; damage pemanah Castle naik tiap upgrade (Lv.1 → Lv.3)</div>
+          <div>✨ <strong>Skill &amp; Mana:</strong> mana +1/dtk (maks 200), tanpa cooldown. 🏹 Hujan Panah 50 (dari awal) • 💚 Penyembuh 50 (Castle Lv.2) • 📣 Seruan Perang 100 (Castle Lv.3). Seret ikon ke peta lalu lepas untuk memakai, kembali ke ikon ✕ untuk batal</div>
+          <div>⚔️ <strong>1x Rekrut = 1 Kelompok:</strong> Prajurit (8), Pemanah (8), Ksatria (4), Ketapel (1)</div>
+          <div>❤️ <strong>Formasi Dinamis:</strong> Anggota kelompok &amp; <em>damage</em> berkurang saat HP turun, dan pulih di dalam Castle</div>
+          <div>🏰 <strong>Chip di atas Castle:</strong> pasukan di dalam Castle dikelompokkan per jenis (ikon + jumlah kelompok + garis HP). <strong>Seret dari chip</strong> = gerakkan semua kelompok jenis itu • <strong>Ketuk chip</strong> = rincian per kelompok, lalu seret satu lingkaran untuk menggerakkan 1 kelompok saja</div>
+          <div>🛡️ <strong>Bertahan:</strong> kelompok yang diset Bertahan &amp; berada di dalam Castle tidak keluar saat Castle diserang</div>
+          <div>⬚ <strong>Seret kotak</strong> untuk memilih • <strong>Seret dari kelompok</strong> untuk gerak / serang • <strong>Scroll / Cubit</strong> untuk Zoom</div>
+        </div>
+      </div>
+
+      <!-- TAMPILAN PILIH MODE PETA -->
+      <div id="menu-mode-view" style="display:none;">
+        <div class="stats-header">
+          <h2>🗺️ Pilih Mode Peta</h2>
+          <button class="btn-menu-back" onclick="showModeView(false)">← Kembali</button>
+        </div>
+        <div id="mode-list" class="stats-scroll-area"></div>
+      </div>
+
+      <!-- TAMPILAN STATISTIK PASUKAN & HP CASTLE -->
+      <div id="menu-stats-view" style="display:none;">
+        <div class="stats-header">
+          <h2>📊 Statistik Pasukan &amp; Castle</h2>
+          <button class="btn-menu-back" onclick="toggleStatsView(false)">← Kembali</button>
+        </div>
+        <div id="stats-content-scroll" class="stats-scroll-area"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA CANVAS POTRET BESAR -->
+  <main id="game-container">
+    <div id="help-toast">
+      Seret kotak = Pilih • Seret dari kelompok = Gerak/Serang • Cubit = Zoom • 2 jari = Geser
+    </div>
+
+    <!-- HUD MELAYANG KIRI ATAS: koin & jumlah kelompok -->
+    <div id="hud-left" class="hud-float">
+      <div class="stat-badge" title="Koin &amp; pendapatan per detik">
+        <span>🪙</span>
+        <span id="coin-display" class="coin-val">150</span>
+        <span id="income-display" class="income-val">(+10)</span>
+      </div>
+      <div class="stat-badge" title="Slot pasukan terpakai / batas">
+        <span>⚔️</span>
+        <span id="unit-count-display">0</span>
+      </div>
+      <div class="stat-badge mana-badge" title="Mana (+1/dtk, maks 200)">
+        <span>🔷</span>
+        <span id="mana-display" class="mana-val">0/200</span>
+        <span class="mana-bar"><span id="mana-fill"></span></span>
+      </div>
+    </div>
+
+    <!-- HUD MELAYANG KANAN ATAS: pause, kecepatan, zoom -->
+    <div id="hud-right" class="hud-float">
+      <div class="hud-row">
+        <button class="fab" id="speed-btn" onclick="toggleSpeed()" title="Kecepatan (1x / 2x)">1x</button>
+        <button class="fab" id="pause-btn" onclick="togglePause(true)" title="Jeda / Menu">❚❚</button>
+      </div>
+      <div class="zoom-controls" title="Zoom (Scroll / Cubit)">
+        <button class="zoom-btn" onclick="adjustZoom(0.15)" title="Perbesar">+</button>
+        <button class="zoom-btn zoom-reset" id="zoom-display" onclick="resetZoom()" title="Reset Zoom">100%</button>
+        <button class="zoom-btn" onclick="adjustZoom(-0.15)" title="Perkecil">−</button>
+      </div>
+    </div>
+
+    <!-- AKSI KELOMPOK TERPILIH (kanan bawah, ringkas) -->
+    <div id="stance-bar">
+      <button class="stance-btn" id="deselect-btn" onclick="deselectAllUnits()" title="Batalkan pilihan">✕</button>
+      <button class="stance-btn" id="stance-aggressive" onclick="setStance('aggressive')" title="Agresif: kejar musuh dalam radius luas">⚔️</button>
+      <button class="stance-btn" id="stance-hold" onclick="setStance('hold')" title="Bertahan: hanya serang yang masuk jangkauan. Di dalam Castle, tidak keluar saat Castle diserang">🛡️</button>
+    </div>
+
+    <!-- SKILL (kiri bawah) & petunjuk bidik -->
+    <div id="skill-hint"></div>
+    <div id="skill-bar">
+      <button class="skill-btn locked" id="skill-btn-arrowRain" title="Hujan Panah (Q)">
+        <span class="skill-ico">🏹</span><span class="skill-cd-fill"></span><span class="skill-cd-txt"></span>
+      </button>
+      <button class="skill-btn locked" id="skill-btn-heal" title="Berkat Penyembuh (W)">
+        <span class="skill-ico">💚</span><span class="skill-cd-fill"></span><span class="skill-cd-txt"></span>
+      </button>
+      <button class="skill-btn locked" id="skill-btn-warCry" title="Seruan Perang (E)">
+        <span class="skill-ico">📣</span><span class="skill-cd-fill"></span><span class="skill-cd-txt"></span>
+      </button>
+    </div>
+
+    <!-- MENU PAUSE -->
+    <div id="pause-overlay">
+      <div class="pause-card">
+        <h2>Jeda</h2>
+        <button class="pause-item primary" onclick="togglePause(false)">▶ Lanjutkan</button>
+        <button class="pause-item" onclick="restartLevel()">↻ Ulangi</button>
+        <button class="pause-item" id="sound-btn" onclick="toggleSound()">🔊 Suara: Nyala</button>
+        <button class="pause-item" onclick="returnToMainMenu()">🏠 Menu Utama</button>
+      </div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- POP-UP MENU CASTLE (RINGKAS) -->
+    <div id="building-popup"></div>
+
+    <!-- MODAL HASIL PERMAINAN -->
+    <div id="modal-overlay">
+      <div class="modal-box">
+        <h2 id="modal-title">🏆 KEMENANGAN!</h2>
+        <p id="modal-desc">Seluruh Castle kerajaan lawan berhasil ditaklukkan.</p>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button class="btn active" onclick="playNewMap()">Peta Baru 🎲</button>
+          <button class="btn" onclick="restartLevel()">Ulangi ↻</button>
+          <button class="btn" onclick="returnToMainMenu()">Menu 🏠</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCRIPT TERPISAH (100% OFFLINE) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/skills.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

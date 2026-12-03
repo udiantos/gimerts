@@ -1,0 +1,1027 @@
+/* =========================================================================
+   GAYA UTAMA, MENU AWAL & LAYOUT LAYAR PENUH POTRET (100% OFFLINE)
+   ========================================================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #070b12;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================================================
+   MENU AWAL PERMAINAN & STATISTIK PASUKAN / CASTLE
+   ========================================================================= */
+#start-menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 25%, rgba(22, 46, 33, 0.94) 0%, rgba(7, 11, 18, 0.98) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.start-menu-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #334155;
+  border-radius: 20px;
+  padding: 22px 18px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(56, 189, 248, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+#menu-main-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.menu-emblem {
+  font-size: 54px;
+  line-height: 1;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+
+.menu-title {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+}
+
+.menu-subtitle {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-top: 4px;
+  margin-bottom: 20px;
+}
+
+.menu-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.btn-menu-play {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border: 2px solid #60a5fa;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn-menu-play:hover {
+  filter: brightness(1.08);
+}
+
+.btn-menu-play:active {
+  transform: scale(0.98);
+}
+
+.btn-menu-stats {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-menu-stats:hover {
+  background: #334155;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.menu-guide {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 11px 12px;
+  text-align: left;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.38;
+}
+
+/* PANEL STATISTIK PASUKAN & CASTLE */
+#menu-stats-view {
+  display: flex;
+  flex-direction: column;
+  max-height: 84vh;
+}
+
+.stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.stats-header h2 {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.btn-menu-back {
+  background: #334155;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-menu-back:hover {
+  background: #475569;
+}
+
+.stats-scroll-area {
+  overflow-y: auto;
+  padding-right: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stats-section-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fbbf24;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.stats-note-box {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 11.2px;
+  color: #bae6fd;
+  line-height: 1.38;
+}
+
+.stat-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #334155;
+  border-radius: 11px;
+  padding: 10px 11px;
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+
+.stat-card-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.stat-card-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.stat-grid span strong {
+  color: #f8fafc;
+}
+
+/* =========================================================================
+   HUD MELAYANG (tanpa bar atas)
+   ========================================================================= */
+.btn {
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.btn:hover:not(:disabled) { background: #475569; border-color: #94a3b8; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn.active {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.hud-float {
+  position: absolute;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none; /* area kosong tidak menghalangi sentuhan ke peta */
+}
+.hud-float > * { pointer-events: auto; }
+
+#hud-left {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  align-items: flex-start;
+}
+#hud-right {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  align-items: flex-end;
+}
+.hud-row { display: flex; gap: 6px; }
+
+.stat-badge {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(71, 85, 105, 0.9);
+  border-radius: 999px;
+  padding: 4px 11px 4px 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.coin-val { color: #fbbf24; font-size: 15px; font-weight: 800; }
+.income-val { color: #4ade80; font-size: 12px; font-weight: 700; }
+
+/* Tombol bulat melayang */
+.fab {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(71, 85, 105, 0.9);
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fab:active { transform: scale(0.94); }
+.fab.fast {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+}
+
+/* Zoom: pil vertikal kecil */
+.zoom-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(71, 85, 105, 0.9);
+  border-radius: 12px;
+  overflow: hidden;
+  opacity: 0.8;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.zoom-btn {
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  width: 32px;
+  height: 26px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.zoom-btn:active { background: #334155; }
+.zoom-btn.zoom-reset {
+  font-size: 9.5px;
+  color: #38bdf8;
+  height: 20px;
+  border-top: 1px solid #334155;
+  border-bottom: 1px solid #334155;
+}
+
+/* AREA CANVAS LANDSCAPE LAYAR PENUH */
+#game-container {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #122419 0%, #070b12 100%);
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#help-toast {
+  position: absolute;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #475569;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #e2e8f0;
+  pointer-events: none;
+  text-align: center;
+  max-width: 78%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 15;
+  transition: opacity 0.8s ease;
+}
+#help-toast.hidden { opacity: 0; }
+
+/* =========================================================================
+   DOCK CASTLE (menempel di bawah layar, naik dengan animasi)
+   ========================================================================= */
+#game-container { --dock-h: 58px; }
+
+#building-popup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  width: min(100%, 780px);
+  display: flex;
+  gap: 6px;
+  height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  align-items: center;
+  background: linear-gradient(180deg, rgba(20, 30, 52, 0.97) 0%, rgba(9, 14, 28, 0.98) 100%);
+  border-top: 1.5px solid rgba(56, 189, 248, 0.8);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.55);
+  z-index: 30;
+  /* tertutup: turun keluar layar */
+  transform: translateY(105%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.26s;
+}
+#building-popup.open {
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+/* Tombol sikap ikut naik saat dock terbuka */
+#stance-bar {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#game-container.dock-open #stance-bar {
+  transform: translateY(calc(-1 * var(--dock-h)));
+}
+
+/* ---- Chip info Castle (melayang di atas dock) ---- */
+.dock-chip {
+  flex: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 8px 0 2px;
+  border-right: 1px solid rgba(71, 85, 105, 0.7);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dock-chip .dock-hpbar { width: 100%; }
+.dock-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+.dock-hpbar {
+  height: 6px;
+  background: #0b1220;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.dock-hpfill {
+  height: 100%;
+  transition: width 0.15s linear;
+}
+.dock-hpfill.hp-good { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.dock-hpfill.hp-warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.dock-hpfill.hp-bad  { background: linear-gradient(90deg, #b91c1c, #f87171); }
+.dock-hptxt {
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Kolom: kartu + pil harga yang menggantung di tepi bawah kartu ---- */
+.dock-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dock-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 42px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: linear-gradient(180deg, #26374f 0%, #18233a 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+.dock-btn:active:not(:disabled) { transform: scale(0.94); }
+.dock-btn:hover:not(:disabled) { border-color: #38bdf8; }
+.dock-ico {
+  position: relative;
+  font-size: 20px;
+  line-height: 1;
+}
+.dock-txt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+.dock-name {
+  position: relative;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.dock-price {
+  position: relative;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fcd34d;
+  white-space: nowrap;
+}
+
+/* Koin kurang */
+.dock-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.dock-col[data-state="poor"] .dock-price { color: #fca5a5; border-color: rgba(239, 68, 68, 0.6); }
+/* Terkunci / slot penuh: tetap bisa ditekan agar muncul petunjuk di peta */
+.dock-col[data-state="locked"] .dock-btn,
+.dock-col[data-state="full"] .dock-btn {
+  background: #141c2e;
+  border-style: dashed;
+  border-color: #3b475c;
+}
+.dock-col[data-state="locked"] .dock-ico,
+.dock-col[data-state="locked"] .dock-name,
+.dock-col[data-state="full"] .dock-ico,
+.dock-col[data-state="full"] .dock-name {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.dock-col[data-state="locked"] .dock-price,
+.dock-col[data-state="full"] .dock-price {
+  color: #94a3b8;
+  border-color: #475569;
+}
+
+/* Upgrade: isi dari bawah = progres koin */
+.dock-upgrade {
+  background: #2a2417;
+  border-color: #7c5a16;
+}
+.dock-up-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: linear-gradient(0deg, rgba(180, 83, 9, 0.7), rgba(217, 119, 6, 0.45));
+  transition: height 0.15s linear;
+}
+.dock-upgrade-col .dock-price { color: #fde68a; border-color: #7c5a16; }
+.dock-upgrade.ready {
+  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  border-color: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+.dock-upgrade.ready .dock-up-fill { display: none; }
+.dock-upgrade.ready .dock-name { color: #fff; }
+.dock-upgrade-col.ready .dock-price { color: #fde68a; border-color: #fbbf24; }
+
+/* Keluarkan semua pasukan */
+.dock-eject {
+  background: rgba(5, 150, 105, 0.22);
+  border-color: #10b981;
+}
+.dock-eject .dock-ico,
+.dock-eject .dock-name { color: #6ee7b7; }
+.dock-eject-col .dock-price { color: #6ee7b7; border-color: #10b981; }
+/* Kosong: redup + garis putus-putus, ukuran tetap */
+.dock-eject.empty {
+  background: transparent;
+  border-style: dashed;
+  border-color: #475569;
+}
+.dock-eject-col.empty { opacity: 0.45; }
+.dock-eject.empty .dock-ico,
+.dock-eject.empty .dock-name { color: #94a3b8; }
+.dock-eject-col.empty .dock-price { color: #94a3b8; border-color: #475569; }
+.dock-max-col { opacity: 0.5; }
+.dock-max { background: #141c2e; border-style: dashed; border-color: #3b475c; }
+
+/* ---- Sedang dibangun ---- */
+.dock-construct {
+  flex: 1;
+  height: 42px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px dashed #f59e0b;
+  border-radius: 10px;
+  padding: 0 12px;
+  color: #fde68a;
+}
+.dock-construct-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.construct-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: #0f172a;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #475569;
+}
+.construct-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #4ade80);
+  transition: width 0.12s linear;
+}
+
+/* MODAL KEMENANGAN / KEKALAHAN */
+#modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.modal-box {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #475569;
+  border-radius: 16px;
+  padding: 24px 28px;
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9);
+}
+
+.modal-box h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.modal-box p {
+  font-size: 13.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 640px) {
+  #help-toast { display: none; }
+}
+
+/* AKSI KELOMPOK TERPILIH (kanan bawah, kecil) */
+#stance-bar {
+  position: absolute;
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 20;
+}
+
+.stance-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #e2e8f0;
+  border: 1px solid rgba(71, 85, 105, 0.9);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.stance-btn:active { transform: scale(0.94); }
+.stance-btn.active {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+}
+#deselect-btn { color: #fecaca; font-size: 14px; }
+
+/* MENU PAUSE */
+#pause-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 11, 18, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  padding: 16px;
+}
+.pause-card {
+  width: 100%;
+  max-width: 260px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #475569;
+  border-radius: 18px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9);
+}
+.pause-card h2 {
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.pause-item {
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f1f5f9;
+  background: #334155;
+  border: 1px solid #475569;
+  border-radius: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+.pause-item:hover { background: #475569; }
+.pause-item:active { transform: scale(0.98); }
+.pause-item.primary {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+}
+
+/* Slot pasukan penuh */
+.stat-badge.full { border-color: #f87171; color: #fca5a5; }
+
+/* ---- Pilihan tingkat kesulitan di menu utama ---- */
+.menu-difficulty { margin-bottom: 14px; }
+.diff-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.diff-row { display: flex; gap: 6px; }
+.diff-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+}
+.diff-btn:active { transform: scale(0.96); }
+.diff-ico { font-size: 18px; line-height: 1; }
+.diff-btn[data-diff="easy"].active   { background: rgba(34, 197, 94, 0.18);  border-color: #22c55e; color: #bbf7d0; }
+.diff-btn[data-diff="medium"].active { background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; color: #fde68a; }
+.diff-btn[data-diff="hard"].active   { background: rgba(239, 68, 68, 0.18);  border-color: #ef4444; color: #fecaca; }
+.diff-desc {
+  margin-top: 7px;
+  min-height: 30px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* ---- Skill: tombol bulat kiri bawah ---- */
+#skill-bar {
+  position: absolute;
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 8px;
+  z-index: 21;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#game-container.dock-open #skill-bar {
+  transform: translateY(calc(-1 * (var(--dock-h) + 6px)));
+}
+.skill-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #334155 0%, #172033 100%);
+  border: 2px solid #64748b;
+  color: #f8fafc;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.skill-btn:active { transform: scale(0.93); }
+.skill-ico { position: relative; z-index: 1; font-size: 23px; line-height: 44px; }
+.skill-cd-fill {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 0;
+  background: rgba(2, 6, 23, 0.74);
+  z-index: 2;
+}
+.skill-cd-txt {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+.skill-btn.ready { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.6), 0 3px 10px rgba(0, 0, 0, 0.55); }
+.skill-btn.aiming { border-color: #4ade80; box-shadow: 0 0 14px rgba(74, 222, 128, 0.75); transform: scale(1.1); }
+.skill-btn.locked { border-style: dashed; border-color: #475569; }
+.skill-btn.locked .skill-ico { opacity: 0.35; filter: grayscale(1); }
+.skill-btn.locked .skill-cd-fill { background: rgba(2, 6, 23, 0.55); }
+.skill-btn.locked .skill-cd-txt { font-size: 11px; color: #cbd5e1; }
+
+#skill-hint {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  max-width: calc(100% - 150px);
+  padding: 6px 14px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.8);
+  border-radius: 999px;
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+  z-index: 26;
+}
+
+/* ---- Mana & skill (versi mana, tanpa cooldown) ---- */
+.mana-badge { gap: 6px; }
+.mana-val { color: #7dd3fc; font-weight: 800; font-size: 13px; }
+.mana-bar {
+  position: relative;
+  width: 44px;
+  height: 6px;
+  background: rgba(51, 65, 85, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.mana-bar > span {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+}
+.skill-btn { width: 50px; height: 50px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.skill-ico { line-height: 38px; font-size: 22px; }
+.skill-cd-txt { align-items: flex-end; padding-bottom: 2px; font-size: 10.5px; color: #7dd3fc; }
+.skill-btn.locked .skill-cd-txt { color: #cbd5e1; font-size: 10px; }
+.skill-btn.nomana .skill-ico { opacity: 0.8; }
+.skill-btn.aiming {
+  border-color: #f87171;
+  box-shadow: 0 0 14px rgba(248, 113, 113, 0.7);
+  transform: none;
+}
+.skill-btn.aiming .skill-ico { color: #fecaca; font-size: 26px; font-weight: 900; }
+.skill-btn.aiming .skill-cd-txt,
+.skill-btn.aiming .skill-cd-fill { display: none; }
+.skill-btn.cancel-hover {
+  transform: scale(1.18);
+  background: radial-gradient(circle at 35% 30%, #7f1d1d, #450a0a);
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.95);
+}
+
+
+/* PILIH MODE PETA */
+#menu-mode-view { flex-direction: column; max-height: 84vh; }
+.mode-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+}
+.mode-card:hover { background: #334155; border-color: #38bdf8; }
+.mode-card:active { transform: scale(0.985); }
+.mode-card.last { border-color: #60a5fa; }
+.mode-ico { font-size: 30px; line-height: 1; flex: 0 0 auto; }
+.mode-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mode-name { font-size: 15px; font-weight: 800; }
+.mode-name em { font-style: normal; font-size: 10px; font-weight: 700; color: #93c5fd; margin-left: 6px; }
+.mode-desc { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+.mode-tags { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 2px; }
+.mode-swatch { width: 18px; height: 8px; border-radius: 999px; display: inline-block; }
+
+
+/* =========================================================================
+   LANDSCAPE: penyesuaian layar pendek (HP) & peringatan putar layar
+   ========================================================================= */
+@media (orientation: landscape) and (max-height: 520px) {
+  #start-menu-overlay { padding: 8px; }
+  .start-menu-card { max-height: 96vh; padding: 12px 14px; }
+  .menu-emblem { font-size: 34px; }
+  .stance-btn { width: 34px; height: 34px; }
+  .skill-btn { width: 44px; height: 44px; }
+  #skill-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  #stance-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+}
+
+#rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #070b12;
+  color: #e2e8f0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#rotate-overlay .rot-ico { font-size: 56px; animation: rot-tilt 2.2s ease-in-out infinite; }
+@keyframes rot-tilt { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (max-width: 900px) {
+  #rotate-overlay { display: flex; }
+}
+
+/* =========================================================================
+   HUD LANDSCAPE: satu baris kecil di atas agar tidak menutupi Castle di sudut peta
+   ========================================================================= */
+#hud-left { flex-direction: row; align-items: center; gap: 5px; }
+#hud-right { flex-direction: row; align-items: center; gap: 5px; }
+#hud-right .hud-row { gap: 5px; }
+.stat-badge { padding: 2px 9px 2px 7px; font-size: 12px; gap: 4px; }
+.coin-val { font-size: 14px; }
+.income-val { font-size: 11px; }
+.fab { min-width: 32px; height: 32px; padding: 0 8px; font-size: 13px; }
+.zoom-controls { flex-direction: row; align-items: center; border-radius: 999px; }
+.zoom-btn { width: 28px; height: 30px; font-size: 15px; }
+.zoom-btn.zoom-reset {
+  width: 44px; height: 30px; font-size: 10px;
+  border-top: none; border-bottom: none;
+  border-left: 1px solid #334155; border-right: 1px solid #334155;
+}
+#skill-hint { top: calc(46px + env(safe-area-inset-top, 0px)); max-width: calc(100% - 220px); }
