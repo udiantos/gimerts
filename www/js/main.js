@@ -212,21 +212,59 @@ function populateStatsMenu() {
   container.innerHTML = html;
 }
 
-window.toggleStatsView = function (showStats) {
-  const mainView = document.getElementById('menu-main-view');
-  const statsView = document.getElementById('menu-stats-view');
-  const modeView = document.getElementById('menu-mode-view');
-  if (!mainView || !statsView) return;
-  if (modeView) modeView.style.display = 'none';
-  if (showStats) {
-    populateStatsMenu();
-    mainView.style.display = 'none';
-    statsView.style.display = 'flex';
-  } else {
-    statsView.style.display = 'none';
-    mainView.style.display = 'flex';
-  }
+// Navigasi antar layar menu: main | play | options | stats
+const MENU_VIEW_IDS = {
+  main: 'menu-main-view',
+  play: 'menu-mode-view',
+  options: 'menu-options-view',
+  stats: 'menu-stats-view'
 };
+let currentMenuView = 'main';
+
+window.showMenuView = function (name) {
+  if (!MENU_VIEW_IDS[name]) name = 'main';
+  if (name === 'stats') populateStatsMenu();
+  if (name === 'play') { populateModeList(); refreshDifficultyUI(); }
+  if (name === 'options') refreshSoundLabel();
+  Object.keys(MENU_VIEW_IDS).forEach(k => {
+    const el = document.getElementById(MENU_VIEW_IDS[k]);
+    if (el) el.style.display = (k === name) ? 'flex' : 'none';
+  });
+  currentMenuView = name;
+};
+
+// Kompatibilitas nama lama
+window.toggleStatsView = function (show) { showMenuView(show ? 'stats' : 'main'); };
+
+function refreshSoundLabel() {
+  const btn = document.getElementById('opt-sound-btn');
+  if (btn) btn.textContent = soundEnabled ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+}
+
+// Keluar dari aplikasi (APK Capacitor); di browser biasa hanya bisa menutup tab yang dibuka script
+window.quitGame = function () {
+  try {
+    const cap = window.Capacitor;
+    const appPlugin = cap && cap.Plugins && cap.Plugins.App;
+    if (appPlugin && appPlugin.exitApp) { appPlugin.exitApp(); return; }
+    if (navigator.app && navigator.app.exitApp) { navigator.app.exitApp(); return; }
+  } catch (e) {}
+  window.close();
+};
+
+// Tombol Back Android: dari sub-menu kembali ke menu utama
+try {
+  const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (appPlugin && appPlugin.addListener) {
+    appPlugin.addListener('backButton', () => {
+      if (inStartMenu) {
+        if (currentMenuView !== 'main') showMenuView('main');
+      } else if (!gameOver) {
+        togglePause(!paused);
+      }
+    });
+  }
+} catch (e) {}
 
 // Layar pilih mode peta (muncul saat PLAY ditekan)
 function populateModeList() {
@@ -249,22 +287,16 @@ function populateModeList() {
   }).join('');
 }
 
-window.showModeView = function (show) {
-  const mainView = document.getElementById('menu-main-view');
-  const modeView = document.getElementById('menu-mode-view');
-  if (!mainView || !modeView) return;
-  if (show) populateModeList();
-  mainView.style.display = show ? 'none' : 'flex';
-  modeView.style.display = show ? 'flex' : 'none';
-};
+window.showModeView = function (show) { showMenuView(show ? 'play' : 'main'); };
 
 window.startGameFromMenu = function (modeId) {
   if (modeId && MAP_MODES.some(m => m.id === modeId)) {
     selectedMapMode = modeId;
     try { localStorage.setItem('castle_map_mode', modeId); } catch (e) {}
   }
-  showModeView(false);
+  showMenuView('main');
   inStartMenu = false;
+  document.body.classList.remove('in-menu');
   const menuOverlay = document.getElementById('start-menu-overlay');
   if (menuOverlay) menuOverlay.style.display = 'none';
   loadLevel(0, true);
@@ -273,6 +305,7 @@ window.startGameFromMenu = function (modeId) {
 
 window.returnToMainMenu = function () {
   inStartMenu = true;
+  document.body.classList.add('in-menu');
   paused = false;
   const po = document.getElementById('pause-overlay');
   if (po) po.style.display = 'none';
@@ -282,7 +315,7 @@ window.returnToMainMenu = function () {
   hideBuildingPopup();
   cancelSkillAim();
   document.getElementById('modal-overlay').style.display = 'none';
-  toggleStatsView(false);
+  showMenuView('main');
   const menuOverlay = document.getElementById('start-menu-overlay');
   if (menuOverlay) menuOverlay.style.display = 'flex';
 };

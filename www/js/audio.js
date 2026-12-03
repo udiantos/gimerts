@@ -68,5 +68,8 @@ const SFX = {
 window.toggleSound = function () {
   soundEnabled = !soundEnabled;
   const btn = document.getElementById('sound-btn');
-  if (btn) btn.textContent = soundEnabled ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+  const label = soundEnabled ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+  if (btn) btn.textContent = label;
+  const optBtn = document.getElementById('opt-sound-btn');
+  if (optBtn) optBtn.textContent = label;
 };

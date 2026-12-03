@@ -28,107 +28,131 @@ html, body {
 #start-menu-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 25%, rgba(22, 46, 33, 0.94) 0%, rgba(7, 11, 18, 0.98) 100%);
+  background:
+    radial-gradient(ellipse at 78% 45%, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0) 55%),
+    radial-gradient(circle at 25% 60%, rgba(22, 46, 33, 0.9) 0%, rgba(7, 11, 18, 0.97) 100%);
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   z-index: 100;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px))
+           max(16px, env(safe-area-inset-bottom, 0px)) max(28px, env(safe-area-inset-left, 0px));
 }
 
-.start-menu-card {
-  width: 100%;
-  max-width: 440px;
-  max-height: 92vh;
-  overflow-y: auto;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border: 2px solid #334155;
-  border-radius: 20px;
-  padding: 22px 18px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(56, 189, 248, 0.14);
+/* HUD game disembunyikan saat di menu */
+body.in-menu #hud-left, body.in-menu #hud-right, body.in-menu #skill-bar,
+body.in-menu #stance-bar, body.in-menu #help-toast, body.in-menu #skill-hint { display: none !important; }
+
+.menu-screen {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
-  flex-direction: column;
 }
 
+/* ---- Layar utama: menu kiri, judul kanan, tanpa kotak ---- */
 #menu-main-view {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1000px;
+}
+
+.menu-nav {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.menu-item {
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 6px 18px;
+  font-size: clamp(22px, 7.5vh, 34px);
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-align: left;
+  color: #cbd5e1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.12s ease, border-color 0.12s ease, transform 0.12s ease, text-shadow 0.12s ease;
+}
+.menu-item.primary { color: #f8fafc; }
+.menu-item:hover, .menu-item:focus-visible {
+  color: #fbbf24;
+  border-left-color: #fbbf24;
+  transform: translateX(6px);
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+  outline: none;
+}
+.menu-item:active { transform: translateX(6px) scale(0.97); }
+
+.menu-brand {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
 }
 
 .menu-emblem {
-  font-size: 54px;
+  font-size: clamp(36px, 12vh, 64px);
   line-height: 1;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
 }
 
 .menu-title {
-  font-size: 26px;
+  font-size: clamp(30px, 11vh, 58px);
+  line-height: 1.02;
   font-weight: 900;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
   color: #f8fafc;
-  text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+  text-shadow: 0 2px 18px rgba(56, 189, 248, 0.45);
 }
 
 .menu-subtitle {
-  font-size: 13px;
+  font-size: clamp(11px, 3vh, 15px);
   color: #94a3b8;
   font-weight: 600;
-  margin-top: 4px;
-  margin-bottom: 20px;
+  margin-top: 8px;
 }
 
-.menu-actions {
-  width: 100%;
-  display: flex;
+/* ---- Sub-layar (Play / Options / Statistic) ---- */
+.menu-sub {
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 18px;
+  max-width: 900px;
+  gap: 8px;
 }
-
-.btn-menu-play {
-  width: 100%;
-  padding: 14px 18px;
-  font-size: 17px;
+.sub-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 8px;
+  flex: 0 0 auto;
+}
+.sub-header h2 {
+  font-size: 20px;
   font-weight: 900;
-  letter-spacing: 0.8px;
-  color: #ffffff;
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-  border: 2px solid #60a5fa;
-  border-radius: 12px;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
-  transition: transform 0.12s ease, filter 0.12s ease;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #f8fafc;
 }
+.menu-sub .stats-scroll-area { flex: 1; min-height: 0; }
 
-.btn-menu-play:hover {
-  filter: brightness(1.08);
-}
-
-.btn-menu-play:active {
-  transform: scale(0.98);
-}
-
-.btn-menu-stats {
-  width: 100%;
-  padding: 11px 16px;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #e2e8f0;
-  background: #1e293b;
-  border: 1.5px solid #475569;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
-}
-
-.btn-menu-stats:hover {
-  background: #334155;
-  border-color: #38bdf8;
-  color: #ffffff;
-}
+.play-cols { flex: 1; min-height: 0; display: flex; gap: 22px; }
+.play-diff { flex: 0 0 38%; display: flex; flex-direction: column; }
+.play-maps { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.play-maps .stats-scroll-area { flex: 1; }
+.option-row { border: 1.5px solid #475569; border-radius: 12px; background: #1e293b; font-size: 15px; letter-spacing: 0.5px; text-transform: none; border-left-width: 1.5px; }
+.option-row:hover { transform: none; border-left-color: #fbbf24; }
 
 .menu-guide {
   width: 100%;
@@ -146,12 +170,6 @@ html, body {
 }
 
 /* PANEL STATISTIK PASUKAN & CASTLE */
-#menu-stats-view {
-  display: flex;
-  flex-direction: column;
-  max-height: 84vh;
-}
-
 .stats-header {
   display: flex;
   align-items: center;
@@ -788,7 +806,6 @@ canvas {
 .stat-badge.full { border-color: #f87171; color: #fca5a5; }
 
 /* ---- Pilihan tingkat kesulitan di menu utama ---- */
-.menu-difficulty { margin-bottom: 14px; }
 .diff-label {
   font-size: 11px;
   font-weight: 800;
@@ -945,7 +962,6 @@ canvas {
 
 
 /* PILIH MODE PETA */
-#menu-mode-view { flex-direction: column; max-height: 84vh; }
 .mode-card {
   display: flex;
   gap: 12px;
@@ -976,9 +992,6 @@ canvas {
    LANDSCAPE: penyesuaian layar pendek (HP) & peringatan putar layar
    ========================================================================= */
 @media (orientation: landscape) and (max-height: 520px) {
-  #start-menu-overlay { padding: 8px; }
-  .start-menu-card { max-height: 96vh; padding: 12px 14px; }
-  .menu-emblem { font-size: 34px; }
   .stance-btn { width: 34px; height: 34px; }
   .skill-btn { width: 44px; height: 44px; }
   #skill-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }

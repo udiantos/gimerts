@@ -6,21 +6,37 @@
   <title>Castle Takeover RTS (Offline)</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body class="in-menu">
 
   <!-- PERINGATAN: game ini dimainkan dalam mode landscape -->
   <div id="rotate-overlay"><div class="rot-ico">📱</div><div>Putar perangkat ke mode <strong>landscape</strong><br>untuk bermain Castle Takeover</div></div>
 
-  <!-- MENU AWAL PERMAINAN -->
+  <!-- MENU AWAL PERMAINAN (tanpa kotak: menu di kiri, judul di kanan) -->
   <div id="start-menu-overlay">
-    <div class="start-menu-card">
-      <!-- TAMPILAN UTAMA MENU -->
-      <div id="menu-main-view">
-        <div class="menu-emblem">🏰</div>
-        <h1 class="menu-title">CASTLE TAKEOVER</h1>
-        <p class="menu-subtitle">Strategi Pasukan Berkelompok</p>
 
-        <div class="menu-difficulty">
+    <!-- TAMPILAN UTAMA -->
+    <div id="menu-main-view" class="menu-screen">
+      <nav class="menu-nav">
+        <button class="menu-item primary" onclick="showMenuView('play')">Play</button>
+        <button class="menu-item" onclick="showMenuView('options')">Options</button>
+        <button class="menu-item" onclick="showMenuView('stats')">Statistic</button>
+        <button class="menu-item" onclick="quitGame()">Quit</button>
+      </nav>
+      <div class="menu-brand">
+        <div class="menu-emblem">🏰</div>
+        <h1 class="menu-title">CASTLE<br>TAKEOVER</h1>
+        <p class="menu-subtitle">Strategi Pasukan Berkelompok</p>
+      </div>
+    </div>
+
+    <!-- PLAY: tingkat kesulitan + pilih peta -->
+    <div id="menu-mode-view" class="menu-screen menu-sub" style="display:none;">
+      <div class="sub-header">
+        <button class="btn-menu-back" onclick="showMenuView('main')">← Kembali</button>
+        <h2>Play</h2>
+      </div>
+      <div class="play-cols">
+        <div class="play-diff">
           <div class="diff-label">Tingkat Kesulitan</div>
           <div class="diff-row">
             <button class="diff-btn" data-diff="easy" onclick="setDifficulty('easy')"><span class="diff-ico">🌱</span><span>Easy</span></button>
@@ -29,12 +45,22 @@
           </div>
           <div class="diff-desc" id="diff-desc"></div>
         </div>
-
-        <div class="menu-actions">
-          <button class="btn-menu-play" onclick="showModeView(true)">▶ PLAY</button>
-          <button class="btn-menu-stats" onclick="toggleStatsView(true)">📊 Statistik Pasukan &amp; Castle</button>
+        <div class="play-maps">
+          <div class="diff-label">Pilih Peta</div>
+          <div id="mode-list" class="stats-scroll-area"></div>
         </div>
+      </div>
+    </div>
 
+    <!-- OPTIONS: suara + panduan -->
+    <div id="menu-options-view" class="menu-screen menu-sub" style="display:none;">
+      <div class="sub-header">
+        <button class="btn-menu-back" onclick="showMenuView('main')">← Kembali</button>
+        <h2>Options</h2>
+      </div>
+      <div class="stats-scroll-area">
+        <button class="menu-item option-row" id="opt-sound-btn" onclick="toggleSound()">🔊 Suara: Nyala</button>
+        <div class="stats-section-title">📖 Panduan Bermain</div>
         <div class="menu-guide">
           <div>🎫 <strong>Limit Pasukan:</strong> tiap Castle yang sudah jadi = 2 slot &amp; +2 koin/dtk (Prajurit 1, Pemanah 1, Ksatria 2, Ketapel 2) • Ksatria &amp; Ketapel butuh Castle Lv.2</div>
           <div>🏹 <strong>Menara Castle:</strong> jangkauan &amp; damage pemanah Castle naik tiap upgrade (Lv.1 → Lv.3)</div>
@@ -46,24 +72,15 @@
           <div>⬚ <strong>Seret kotak</strong> untuk memilih • <strong>Seret dari kelompok</strong> untuk gerak / serang • <strong>Scroll / Cubit</strong> untuk Zoom</div>
         </div>
       </div>
+    </div>
 
-      <!-- TAMPILAN PILIH MODE PETA -->
-      <div id="menu-mode-view" style="display:none;">
-        <div class="stats-header">
-          <h2>🗺️ Pilih Mode Peta</h2>
-          <button class="btn-menu-back" onclick="showModeView(false)">← Kembali</button>
-        </div>
-        <div id="mode-list" class="stats-scroll-area"></div>
+    <!-- STATISTIC -->
+    <div id="menu-stats-view" class="menu-screen menu-sub" style="display:none;">
+      <div class="sub-header">
+        <button class="btn-menu-back" onclick="showMenuView('main')">← Kembali</button>
+        <h2>Statistic</h2>
       </div>
-
-      <!-- TAMPILAN STATISTIK PASUKAN & HP CASTLE -->
-      <div id="menu-stats-view" style="display:none;">
-        <div class="stats-header">
-          <h2>📊 Statistik Pasukan &amp; Castle</h2>
-          <button class="btn-menu-back" onclick="toggleStatsView(false)">← Kembali</button>
-        </div>
-        <div id="stats-content-scroll" class="stats-scroll-area"></div>
-      </div>
+      <div id="stats-content-scroll" class="stats-scroll-area"></div>
     </div>
   </div>
 
